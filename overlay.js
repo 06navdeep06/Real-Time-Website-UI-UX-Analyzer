@@ -17,15 +17,31 @@ class OverlayUI {
   }
 
   init() {
+    console.log('Initializing overlay UI');
+    
     // Wait for DOM to be ready
     if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', () => this.setupUI());
+      console.log('DOM still loading, waiting for DOMContentLoaded');
+      document.addEventListener('DOMContentLoaded', () => {
+        console.log('DOM loaded, setting up UI');
+        this.setupUI();
+      });
     } else {
+      console.log('DOM already loaded, setting up UI immediately');
       this.setupUI();
     }
   }
 
   setupUI() {
+    console.log('Setting up overlay UI');
+    
+    // Check if overlay element exists
+    const overlay = document.getElementById('ux-overlay');
+    if (!overlay) {
+      console.error('Overlay element not found!');
+      return;
+    }
+    
     this.setupDragFunctionality();
     this.setupEventListeners();
     this.startMetricsUpdate();
@@ -35,11 +51,21 @@ class OverlayUI {
   showOverlay() {
     const overlay = document.getElementById('ux-overlay');
     if (overlay) {
+      // Reset position and transform before showing
+      this.xOffset = 0;
+      this.yOffset = 0;
+      this.currentX = 0;
+      this.currentY = 0;
+      this.initialX = 0;
+      this.initialY = 0;
+      
       // Trigger entrance animation
       setTimeout(() => {
         overlay.classList.add('visible');
         this.isVisible = true;
       }, 100);
+    } else {
+      console.warn('Overlay element not found for showOverlay');
     }
   }
 
@@ -53,6 +79,8 @@ class OverlayUI {
       setTimeout(() => {
         this.closeOverlay();
       }, 300);
+    } else {
+      console.warn('Overlay element not found for hideOverlay');
     }
   }
 
@@ -60,7 +88,10 @@ class OverlayUI {
     const overlay = document.getElementById('ux-overlay');
     const header = document.querySelector('.ux-header');
 
-    if (!header || !overlay) return;
+    if (!header || !overlay) {
+      console.warn('Drag functionality: Required elements not found');
+      return;
+    }
 
     header.addEventListener('mousedown', (e) => {
       if (e.target.classList.contains('ux-close')) return;
@@ -72,6 +103,7 @@ class OverlayUI {
         this.isDragging = true;
         overlay.style.cursor = 'grabbing';
         header.style.cursor = 'grabbing';
+        overlay.style.zIndex = '10001'; // Bring to front while dragging
       }
     });
 
@@ -83,6 +115,8 @@ class OverlayUI {
         this.xOffset = this.currentX;
         this.yOffset = this.currentY;
 
+        // Apply transform without interfering with scale
+        const currentTransform = window.getComputedStyle(overlay).transform;
         overlay.style.transform = `translate(${this.currentX}px, ${this.currentY}px)`;
       }
     });
@@ -94,35 +128,47 @@ class OverlayUI {
         this.isDragging = false;
         overlay.style.cursor = '';
         header.style.cursor = 'move';
+        overlay.style.zIndex = '10000'; // Reset z-index
       }
     });
   }
 
   setupEventListeners() {
+    console.log('Setting up event listeners in overlay');
+    
     // Close button
     const closeBtn = document.getElementById('ux-close');
     if (closeBtn) {
-      closeBtn.addEventListener('click', () => {
+      console.log('Close button found');
+      closeBtn.onclick = (e) => {
+        e.preventDefault();
+        console.log('Close button clicked');
         this.hideOverlay();
-      });
+      };
     }
 
     // Refresh button
     const refreshBtn = document.getElementById('refresh-btn');
     if (refreshBtn) {
-      refreshBtn.addEventListener('click', () => {
+      console.log('Refresh button found');
+      refreshBtn.onclick = (e) => {
+        e.preventDefault();
+        console.log('Refresh button clicked');
         this.refreshAnalysis();
         this.addButtonClickAnimation(refreshBtn);
-      });
+      };
     }
 
     // Toggle highlights button
     const toggleBtn = document.getElementById('toggle-highlights');
     if (toggleBtn) {
-      toggleBtn.addEventListener('click', () => {
+      console.log('Toggle highlights button found');
+      toggleBtn.onclick = (e) => {
+        e.preventDefault();
+        console.log('Toggle highlights button clicked');
         this.toggleHighlights();
         this.addButtonClickAnimation(toggleBtn);
-      });
+      };
     }
 
     // Keyboard shortcuts
@@ -145,7 +191,17 @@ class OverlayUI {
     window.parent.postMessage({ action: 'closeOverlay' }, '*');
   }
 
+  removeOverlay() {
+    // Remove the overlay from DOM
+    const overlay = document.getElementById('ux-overlay');
+    if (overlay) {
+      overlay.remove();
+    }
+  }
+
   refreshAnalysis() {
+    console.log('Refresh button clicked in overlay');
+    
     // Show loading state
     const brokenList = document.getElementById('broken-list');
     if (brokenList) {
@@ -153,11 +209,22 @@ class OverlayUI {
     }
 
     // Send message to content script to refresh analysis
+    console.log('Sending refreshAnalysis message to parent');
     window.parent.postMessage({ action: 'refreshAnalysis' }, '*');
+    
+    // Add timeout fallback in case content script doesn't respond
+    setTimeout(() => {
+      if (brokenList && brokenList.innerHTML.includes('Analyzing page...')) {
+        console.log('Analysis timeout - showing fallback message');
+        brokenList.innerHTML = '<div class="broken-item">⚠️ Analysis timeout. Try refreshing the page.</div>';
+      }
+    }, 5000); // 5 second timeout
   }
 
   toggleHighlights() {
+    console.log('Toggle highlights button clicked in overlay');
     // Send message to content script to toggle highlights
+    console.log('Sending toggleHighlights message to parent');
     window.parent.postMessage({ action: 'toggleHighlights' }, '*');
     
     // Update button state locally for immediate feedback
@@ -172,22 +239,61 @@ class OverlayUI {
   }
 
   updateMetrics(metrics) {
+    if (!metrics) {
+      return;
+    }
+    const safeNumber = (value, fallback = 0) => {
+      const num = Number(value);
+      return Number.isFinite(num) ? num : fallback;
+    };
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
     // Update performance metrics with animations
-    this.animateValue('page-load-time', metrics.pageLoadTime, 'ms');
-    this.animateValue('lcp', metrics.lcp, 'ms');
-    this.animateValue('cls', metrics.cls.toFixed(3), '');
+    const pageLoadTime = clamp(safeNumber(metrics.pageLoadTime), 0, 60000);
+    const lcp = clamp(safeNumber(metrics.lcp), 0, 30000);
+    const inp = clamp(safeNumber(metrics.inp), 0, 30000);
+    const cls = clamp(safeNumber(metrics.cls), 0, 10);
+
+    this.animateValue('page-load-time', pageLoadTime, 'ms');
+    this.animateValue('lcp', lcp, 'ms');
+    if (metrics.inp !== undefined) {
+      this.animateValue('inp', inp, 'ms');
+    }
+    this.animateValue('cls', cls.toFixed(3), '');
     
     // Update UX score with animation
-    this.updateScore(metrics.uxScore);
+    const uxScore = clamp(safeNumber(metrics.uxScore), 0, 100);
+    this.updateScore(uxScore);
+
+    // Update UI metrics
+    if (metrics.visualConsistency !== undefined) {
+      this.animateValue('visual-consistency', metrics.visualConsistency, '');
+    }
+    if (metrics.readability !== undefined) {
+      this.animateValue('readability', metrics.readability, '');
+    }
+    if (metrics.responsiveness !== undefined) {
+      this.animateValue('responsiveness', metrics.responsiveness, '');
+    }
+    if (metrics.colorContrast !== undefined) {
+      this.animateValue('color-contrast', metrics.colorContrast, '');
+    }
+    
+    // Update UI score
+    if (metrics.uiScore !== undefined) {
+      const uiScore = clamp(safeNumber(metrics.uiScore), 0, 100);
+      this.updateUIScore(uiScore);
+    }
 
     // Update broken elements count
     const brokenCountElement = document.getElementById('broken-count');
     if (brokenCountElement) {
-      this.animateValue('broken-count', metrics.brokenElements.length, '');
+      const brokenCount = Array.isArray(metrics.brokenElements) ? metrics.brokenElements.length : 0;
+      this.animateValue('broken-count', brokenCount, '');
     }
 
     // Update broken elements list
-    this.updateBrokenElementsList(metrics.brokenElements);
+    this.updateBrokenElementsList(Array.isArray(metrics.brokenElements) ? metrics.brokenElements : []);
   }
 
   animateValue(elementId, value, suffix) {
@@ -206,6 +312,43 @@ class OverlayUI {
         element.style.transform = 'scale(1)';
         element.style.color = '';
       }, 150);
+    }
+  }
+
+  updateUIScore(score) {
+    const scoreElement = document.getElementById('ui-score');
+    const statusElement = document.getElementById('ui-score-status');
+    
+    if (scoreElement) {
+      // Remove existing score classes
+      scoreElement.className = 'score-number ui-score-number';
+      
+      // Add appropriate score class
+      let category = 'poor';
+      let status = 'Poor';
+      
+      if (score >= 90) {
+        category = 'excellent';
+        status = 'Excellent';
+      } else if (score >= 75) {
+        category = 'good';
+        status = 'Good';
+      } else if (score >= 60) {
+        category = 'needs-improvement';
+        status = 'Needs Improvement';
+      }
+      
+      scoreElement.classList.add(`ui-${category}`);
+      
+      // Animate score change
+      const currentScore = parseInt(scoreElement.textContent) || 0;
+      if (currentScore !== score) {
+        this.animateNumber(scoreElement, currentScore, score);
+      }
+    }
+    
+    if (statusElement) {
+      statusElement.textContent = status;
     }
   }
 
@@ -304,11 +447,25 @@ class OverlayUI {
   }
 
   startMetricsUpdate() {
+    console.log('Starting metrics update listener in overlay');
+    
     // Listen for metrics updates from content script
     window.addEventListener('message', (event) => {
+      console.log('Overlay received message:', event.data);
+      
       if (event.data.action === 'updateMetrics') {
-        this.updateMetrics(event.data.metrics);
+        console.log('Updating metrics with:', event.data.metrics);
+        try {
+          this.updateMetrics(event.data.metrics);
+        } catch (error) {
+          console.error('Error updating metrics:', error);
+          const brokenList = document.getElementById('broken-list');
+          if (brokenList) {
+            brokenList.innerHTML = '<div class="broken-item">⚠️ Error updating metrics. Try refreshing.</div>';
+          }
+        }
       } else if (event.data.action === 'highlightsToggled') {
+        console.log('Highlights toggled:', event.data.enabled);
         this.highlightsVisible = event.data.enabled;
         const toggleBtn = document.getElementById('toggle-highlights');
         if (toggleBtn) {
@@ -320,8 +477,32 @@ class OverlayUI {
       }
     });
 
-    // Request initial metrics
-    window.parent.postMessage({ action: 'getMetrics' }, '*');
+    // Request initial metrics with retry mechanism
+    const requestMetrics = () => {
+      console.log('Requesting initial metrics from parent');
+      window.parent.postMessage({ action: 'getMetrics' }, '*');
+    };
+    
+    // Initial request
+    requestMetrics();
+    
+    // Retry after 1 second if no response
+    setTimeout(() => {
+      const brokenList = document.getElementById('broken-list');
+      if (brokenList && brokenList.innerHTML.includes('Analyzing page...')) {
+        console.log('Retrying metrics request');
+        requestMetrics();
+      }
+    }, 1000);
+    
+    // Final timeout with error message
+    setTimeout(() => {
+      const brokenList = document.getElementById('broken-list');
+      if (brokenList && brokenList.innerHTML.includes('Analyzing page...')) {
+        console.log('Final timeout - showing error message');
+        brokenList.innerHTML = '<div class="broken-item">⚠️ Communication error. Check browser console.</div>';
+      }
+    }, 3000); // 3 second timeout for initial load
   }
 }
 

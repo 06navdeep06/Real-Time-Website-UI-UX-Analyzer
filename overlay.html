@@ -4,11 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UX Analyzer Overlay</title>
+    <link rel="stylesheet" href="overlay.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+    </style>
 </head>
 <body>
     <div class="ux-overlay" id="ux-overlay">
         <div class="ux-header">
-            <h3>UX Analyzer</h3>
+            <div class="ux-title">
+                <h3>UX Analyzer</h3>
+                <span class="ux-subtitle">Live UX + UI diagnostics</span>
+            </div>
             <button class="ux-close" id="ux-close" aria-label="Close">×</button>
         </div>
         
@@ -17,11 +33,11 @@
             <div class="ux-score-section">
                 <div class="score-display">
                     <div class="score-number" id="ux-score">100</div>
-                    <div class="score-label">UX Score</div>
+                    <div class="score-label">UX SCORE</div>
                 </div>
                 <div class="score-status" id="score-status">Excellent</div>
             </div>
-            
+
             <!-- Performance Metrics -->
             <div class="ux-section">
                 <h4>Performance Metrics</h4>
@@ -35,8 +51,44 @@
                         <span class="metric-value" id="lcp">0ms</span>
                     </div>
                     <div class="metric">
+                        <span class="metric-label">INP</span>
+                        <span class="metric-value" id="inp">0ms</span>
+                    </div>
+                    <div class="metric">
                         <span class="metric-label">CLS</span>
                         <span class="metric-value" id="cls">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UI Score Section -->
+            <div class="ui-score-section">
+                <div class="score-display">
+                    <div class="score-number ui-score-number" id="ui-score">--</div>
+                    <div class="score-label">UI SCORE</div>
+                </div>
+                <div class="score-status" id="ui-score-status">Analyzing...</div>
+            </div>
+
+            <!-- UI Metrics -->
+            <div class="ux-section">
+                <h4>UI Metrics</h4>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <span class="metric-label">Visual Consistency</span>
+                        <span class="metric-value" id="visual-consistency">--</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Readability</span>
+                        <span class="metric-value" id="readability">--</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Responsiveness</span>
+                        <span class="metric-value" id="responsiveness">--</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">Color Contrast</span>
+                        <span class="metric-value" id="color-contrast">--</span>
                     </div>
                 </div>
             </div>
@@ -68,5 +120,6 @@
             </div>
         </div>
     </div>
+    <script src="overlay.js"></script>
 </body>
 </html>
