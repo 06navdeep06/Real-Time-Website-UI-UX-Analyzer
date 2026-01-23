@@ -100,3 +100,11 @@ The UX score (0-100) is calculated based on:
 - **Chrome**: Complete Manifest V3 support
 - **Edge**: Chromium-based compatibility
 - **Opera**: Chromium-based compatibility
+
+## Contributing
+
+Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+## License
+
+This project is licensed under the MIT License - see [LICENSE](LICENSE) for details.
