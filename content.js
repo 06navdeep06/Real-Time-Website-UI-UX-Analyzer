@@ -303,10 +303,19 @@ function updateOverlayInRealTime() {
 // Update existing overlay with new data
 function updateExistingOverlay(overlay) {
   const scoreElement = overlay.querySelector('#ux-score-value');
-  const scoreColorElement = overlay.querySelector('#ux-score-color');
   
   if (scoreElement) {
     scoreElement.textContent = realMetrics.uxScore;
+    // Update color based on score
+    let scoreColor = '#10b981';
+    if (realMetrics.uxScore < 60) {
+      scoreColor = '#ef4444';
+    } else if (realMetrics.uxScore < 75) {
+      scoreColor = '#f59e0b';
+    } else if (realMetrics.uxScore < 90) {
+      scoreColor = '#3b82f6';
+    }
+    scoreElement.style.color = scoreColor;
   }
   
   // Update other metrics
@@ -385,7 +394,7 @@ function createRealOverlay() {
     <!-- Score Section -->
     <div style="margin-bottom: 20px; text-align: center; padding: 15px; background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%); border-radius: 8px;">
       <div style="font-size: 12px; color: #64748b; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.5px;">Overall Score</div>
-      <div id="ux-score-color" style="color: ${scoreColor}; font-size: 42px; font-weight: 700; line-height: 1;" id="ux-score-value">${realMetrics.uxScore}</div>
+      <div id="ux-score-value" style="color: ${scoreColor}; font-size: 42px; font-weight: 700; line-height: 1;">${realMetrics.uxScore}</div>
       <div style="font-size: 14px; color: #475569; font-weight: 500;">${scoreCategory}</div>
     </div>
     
