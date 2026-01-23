@@ -1,5 +1,4 @@
-# Real-Time Website UX Analyzer
+# Real-Time Website Real-Time-Website-UI/UX-Analyzer Analyzer
 
-A premium Brave browser extension that provides real-time UX analysis with performance metrics, Lighthouse-style scoring, and broken element detection.
 
 Works on all chromium based browsers 
