@@ -85,10 +85,9 @@ class OverlayUI {
   }
 
   setupDragFunctionality() {
-    const overlay = document.getElementById('ux-overlay');
     const header = document.querySelector('.ux-header');
 
-    if (!header || !overlay) {
+    if (!header) {
       console.warn('Drag functionality: Required elements not found');
       return;
     }
@@ -96,39 +95,29 @@ class OverlayUI {
     header.addEventListener('mousedown', (e) => {
       if (e.target.classList.contains('ux-close')) return;
       
-      this.initialX = e.clientX - this.xOffset;
-      this.initialY = e.clientY - this.yOffset;
-      
       if (e.target === header || header.contains(e.target)) {
         this.isDragging = true;
-        overlay.style.cursor = 'grabbing';
         header.style.cursor = 'grabbing';
-        overlay.style.zIndex = '10001'; // Bring to front while dragging
       }
     });
 
     document.addEventListener('mousemove', (e) => {
       if (this.isDragging) {
         e.preventDefault();
-        this.currentX = e.clientX - this.initialX;
-        this.currentY = e.clientY - this.initialY;
-        this.xOffset = this.currentX;
-        this.yOffset = this.currentY;
-
-        // Apply transform without interfering with scale
-        const currentTransform = window.getComputedStyle(overlay).transform;
-        overlay.style.transform = `translate(${this.currentX}px, ${this.currentY}px)`;
+        
+        // Send delta movement to parent to move the iframe itself
+        window.parent.postMessage({
+          action: 'moveOverlay',
+          deltaX: e.movementX,
+          deltaY: e.movementY
+        }, '*');
       }
     });
 
     document.addEventListener('mouseup', () => {
       if (this.isDragging) {
-        this.initialX = this.currentX;
-        this.initialY = this.currentY;
         this.isDragging = false;
-        overlay.style.cursor = '';
         header.style.cursor = 'move';
-        overlay.style.zIndex = '10000'; // Reset z-index
       }
     });
   }
@@ -304,13 +293,17 @@ class OverlayUI {
     const targetValue = `${value}${suffix}`;
     
     if (currentValue !== targetValue) {
-      element.style.transform = 'scale(1.1)';
-      element.style.color = '#667eea';
+      // Create a "pop" animation
+      element.style.transition = 'all 0.4s cubic-bezier(0.16, 1, 0.3, 1)';
+      element.style.transform = 'translateY(-5px) scale(1.1)';
+      element.style.color = 'var(--accent)';
+      element.style.opacity = '0.7';
       
       setTimeout(() => {
         element.textContent = targetValue;
-        element.style.transform = 'scale(1)';
+        element.style.transform = 'translateY(0) scale(1)';
         element.style.color = '';
+        element.style.opacity = '1';
       }, 150);
     }
   }
@@ -323,22 +316,33 @@ class OverlayUI {
       // Remove existing score classes
       scoreElement.className = 'score-number ui-score-number';
       
-      // Add appropriate score class
-      let category = 'poor';
+      // Get colors from CSS variables if possible
+      const style = getComputedStyle(document.documentElement);
+      const successColor = style.getPropertyValue('--success').trim() || '#10b981';
+      const warningColor = style.getPropertyValue('--warning').trim() || '#f59e0b';
+      const dangerColor = style.getPropertyValue('--danger').trim() || '#ef4444';
+      const infoColor = style.getPropertyValue('--info').trim() || '#3b82f6';
+
       let status = 'Poor';
+      let color = dangerColor;
       
       if (score >= 90) {
-        category = 'excellent';
         status = 'Excellent';
+        color = successColor;
       } else if (score >= 75) {
-        category = 'good';
         status = 'Good';
+        color = infoColor;
       } else if (score >= 60) {
-        category = 'needs-improvement';
         status = 'Needs Improvement';
+        color = warningColor;
       }
       
-      scoreElement.classList.add(`ui-${category}`);
+      // Update CSS variable for radial chart
+      const display = scoreElement.closest('.score-display');
+      if (display) {
+        display.style.setProperty('--score', score);
+        display.style.setProperty('--score-color', color);
+      }
       
       // Animate score change
       const currentScore = parseInt(scoreElement.textContent) || 0;
@@ -360,22 +364,33 @@ class OverlayUI {
       // Remove existing score classes
       scoreElement.className = 'score-number';
       
-      // Add appropriate score class
-      let category = 'poor';
+      // Get colors from CSS variables
+      const style = getComputedStyle(document.documentElement);
+      const successColor = style.getPropertyValue('--success').trim() || '#10b981';
+      const warningColor = style.getPropertyValue('--warning').trim() || '#f59e0b';
+      const dangerColor = style.getPropertyValue('--danger').trim() || '#ef4444';
+      const infoColor = style.getPropertyValue('--info').trim() || '#3b82f6';
+
       let status = 'Poor';
+      let color = dangerColor;
       
       if (score >= 90) {
-        category = 'excellent';
         status = 'Excellent';
+        color = successColor;
       } else if (score >= 75) {
-        category = 'good';
         status = 'Good';
+        color = infoColor;
       } else if (score >= 60) {
-        category = 'needs-improvement';
         status = 'Needs Improvement';
+        color = warningColor;
       }
       
-      scoreElement.classList.add(`score-${category}`);
+      // Update CSS variable for radial chart
+      const display = scoreElement.closest('.score-display');
+      if (display) {
+        display.style.setProperty('--score', score);
+        display.style.setProperty('--score-color', color);
+      }
       
       // Animate score change
       const currentScore = parseInt(scoreElement.textContent) || 0;
