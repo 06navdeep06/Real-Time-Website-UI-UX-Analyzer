@@ -1,8 +1,11 @@
 // Content script for UX Analyzer
 // Handles performance monitoring, broken element detection, and SPA navigation
 
+console.log('UX Analyzer content script loaded');
+
 class UXAnalyzer {
   constructor() {
+    console.log('UXAnalyzer constructor called');
     this.overlay = null;
     this.performanceObserver = null;
     this.metrics = {
@@ -19,8 +22,10 @@ class UXAnalyzer {
   }
 
   init() {
+    console.log('UXAnalyzer init called');
     // Prevent duplicate instances
     if (window.uxAnalyzerInstance) {
+      console.log('Cleaning up existing instance');
       window.uxAnalyzerInstance.cleanup();
     }
     window.uxAnalyzerInstance = this;
@@ -85,8 +90,10 @@ class UXAnalyzer {
   }
 
   handleMessage(message, sender, sendResponse) {
+    console.log('Content script received message:', message.action);
     switch (message.action) {
       case 'toggleOverlay':
+        console.log('Toggling overlay');
         this.toggleOverlay();
         break;
       case 'navigationComplete':
@@ -330,9 +337,12 @@ class UXAnalyzer {
   }
 
   toggleOverlay() {
+    console.log('toggleOverlay called, overlay exists:', !!this.overlay);
     if (this.overlay) {
+      console.log('Removing overlay');
       this.removeOverlay();
     } else {
+      console.log('Creating overlay');
       this.createOverlay();
     }
   }
