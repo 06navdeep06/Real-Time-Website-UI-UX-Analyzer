@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UX Analyzer Overlay</title>
+</head>
+<body>
+    <div class="ux-overlay" id="ux-overlay">
+        <div class="ux-header">
+            <h3>UX Analyzer</h3>
+            <button class="ux-close" id="ux-close" aria-label="Close">×</button>
+        </div>
+        
+        <div class="ux-content">
+            <!-- UX Score Section -->
+            <div class="ux-score-section">
+                <div class="score-display">
+                    <div class="score-number" id="ux-score">100</div>
+                    <div class="score-label">UX Score</div>
+                </div>
+                <div class="score-status" id="score-status">Excellent</div>
+            </div>
+            
+            <!-- Performance Metrics -->
+            <div class="ux-section">
+                <h4>Performance Metrics</h4>
+                <div class="metrics-grid">
+                    <div class="metric">
+                        <span class="metric-label">Page Load</span>
+                        <span class="metric-value" id="page-load-time">0ms</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">LCP</span>
+                        <span class="metric-value" id="lcp">0ms</span>
+                    </div>
+                    <div class="metric">
+                        <span class="metric-label">CLS</span>
+                        <span class="metric-value" id="cls">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Broken Elements -->
+            <div class="ux-section">
+                <h4>Interactive Elements</h4>
+                <div class="broken-summary">
+                    <div class="metric">
+                        <span class="metric-label">Issues Found</span>
+                        <span class="metric-value" id="broken-count">0</span>
+                    </div>
+                </div>
+                <div class="broken-list" id="broken-list">
+                    <div class="broken-item">Analyzing page...</div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="ux-actions">
+                <button class="ux-button ux-button-primary" id="refresh-btn">
+                    <span class="button-icon">↻</span>
+                    Refresh
+                </button>
+                <button class="ux-button ux-button-secondary" id="toggle-highlights">
+                    <span class="button-icon">👁</span>
+                    Highlights
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
