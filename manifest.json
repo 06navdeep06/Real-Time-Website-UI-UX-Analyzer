@@ -1,28 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Real-Time Website UI/UX Analyzer",
-  "version": "1.1.0",
-  "description": "Analyzes website UI/UX in real-time with performance metrics and broken element detection",
-  "permissions": [
-    "activeTab",
-    "scripting"
-  ],
-  "host_permissions": [
-    "<all_urls>"
-  ],
-  "background": {
-    "service_worker": "background.js"
-  },
-  "action": {
-    "default_title": "UI/UX Analyzer"
-  },
-  "web_accessible_resources": [
-    {
-      "resources": ["overlay.html", "overlay.css", "overlay.js"],
-      "matches": ["<all_urls>"]
-    }
-  ],
-  "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self'"
-  }
+  "version": "2.0.0",
+  "description": "Finds contrast, accessibility, tap target and layout problems on the page you are looking at, and points at each one.",
+  "minimum_chrome_version": "116",
+  "permissions": ["activeTab", "scripting"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Check this page" }
 }

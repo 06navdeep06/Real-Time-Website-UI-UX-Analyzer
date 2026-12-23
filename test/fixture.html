@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture</title>
+<!-- Every element the audit should flag says so in data-expect. Anything else it flags is a
+     false positive, and the test fails. -->
+<style>
+  body { font: 16px sans-serif; margin: 20px; background: #fff; color: #111; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .icons button { width: 16px; height: 16px; padding: 0; border: 0; }
+  .icons.tight { display: flex; gap: 2px; }
+  .icons.loose { display: flex; gap: 20px; margin: 20px; }
+</style>
+</head>
+<body>
+<h1>Fixture</h1>
+
+<h2>Contrast</h2>
+<p data-expect="contrast" style="color:#999">Grey on white</p>
+<p style="color:#767676">The lightest grey that passes on white</p>
+<p data-expect="contrast" style="color:#777">One step too light</p>
+<p style="color:#949494;font-size:24px">Large text needs only 3:1</p>
+<p data-expect="contrast" style="color:oklch(0.75 0 0)">Modern colour syntax</p>
+<div style="background:#000"><div style="background:rgb(255 255 255 / .1)"><p style="color:#fff">White on a tint over black</p></div></div>
+<div style="background:#000"><p data-expect="contrast" style="color:rgb(255 255 255 / .3)">Transparent white over black</p></div>
+<div style="background:linear-gradient(#fff,#000)"><p id="over-gradient" style="color:#999">Cannot be judged</p></div>
+<p data-expect="contrast" style="color:#f4f4f5;background:#0084d1">Light text on a mid blue</p>
+<p style="color:#fff" class="sr">Only for screen readers</p>
+<p style="color:#ccc;display:none">Not shown</p>
+<button disabled style="color:#bbb;background:#fff">Disabled is exempt</button>
+
+<h2>Names</h2>
+<button data-expect="control-name" style="width:40px;height:40px"><svg width="20" height="20" aria-hidden="true"></svg></button>
+<button style="width:40px;height:40px" aria-label="Search"></button>
+<button><svg width="20" height="20"><title>Menu</title></svg></button>
+<button><img alt="Save" width="20" height="20" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></button>
+<button title="Settings" style="width:40px;height:40px"></button>
+<input type="submit">
+<a data-expect="control-name" href="/x" style="display:inline-block;width:40px;height:40px"></a>
+
+<h2>Fields</h2>
+<p><input data-expect="field-label" placeholder="Email"></p>
+<p><label>Name <input></label></p>
+<p><label for="city">City</label> <input id="city"></p>
+<p><span id="zip">Postcode</span> <input aria-labelledby="zip"></p>
+<p><select data-expect="field-label"><option>One</option></select></p>
+<input type="hidden">
+
+<h2>Images</h2>
+<img data-expect="image-alt" width="30" height="30" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+<img alt="" width="30" height="30" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+<img data-expect="broken-image" alt="Missing" width="30" height="30" src="missing.png">
+
+<h2 id="links">Links</h2>
+<p><a href="#links">Works</a></p>
+<p><a data-expect="broken-anchor" href="#nowhere">Broken</a></p>
+<p><a href="#top">Built in</a></p>
+<p><a href="#">Back to top</a></p>
+<p><a href="#/route">Router</a></p>
+<p><a data-expect="empty-link" href="#">Goes nowhere</a></p>
+<p><a data-expect="empty-link" href="javascript:void(0)">Script link</a></p>
+
+<h2>Targets</h2>
+<div class="icons tight"><button data-expect="target-size" aria-label="One"></button><button data-expect="target-size" aria-label="Two"></button></div>
+<div class="icons loose"><button aria-label="One"></button><button aria-label="Two"></button></div>
+<p>A sentence with <a href="/a">one</a>, <a href="/b">two</a> links in the middle of the text.</p>
+
+<h4 data-expect="headings">Skipped a level</h4>
+<p><button data-expect="tab-order" tabindex="3">First, by force</button></p>
+
+<div id="shadow-host"></div>
+<script>
+  document.getElementById('shadow-host').attachShadow({ mode: 'open' }).innerHTML =
+    '<p data-expect="contrast" style="color:#aaa">Inside a web component</p>';
+</script>
+</body>
+</html>
