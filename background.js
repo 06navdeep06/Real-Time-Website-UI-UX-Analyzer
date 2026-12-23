@@ -1,38 +1,13 @@
-// Background service worker for UX Analyzer extension
+// Clicking the toolbar button runs the audit in the current tab. Nothing runs before that:
+// "activeTab" gives access to this one page, for this one click.
 
-console.log('Background script starting...');
-
-// Handle extension icon clicks
-chrome.action.onClicked.addListener((tab) => {
-  console.log('Extension icon clicked for tab:', tab.id);
-  
-  // Simple injection without async/await for better compatibility
-  chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    files: ['content.js']
-  }, () => {
-    if (chrome.runtime.lastError) {
-      console.error('Script injection failed:', chrome.runtime.lastError);
-      return;
-    }
-    
-    console.log('Content script injected successfully');
-    
-    // Send message to toggle overlay
-    chrome.tabs.sendMessage(tab.id, { action: 'toggleOverlay' }, (response) => {
-      if (chrome.runtime.lastError) {
-        console.error('Message sending failed:', chrome.runtime.lastError);
-      } else {
-        console.log('Message sent successfully');
-      }
-    });
-  });
+chrome.action.onClicked.addListener(async (tab) => {
+  try {
+    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['audit.js', 'panel.js'] });
+  } catch (error) {
+    // The browser's own pages and the extension store do not allow extensions.
+    console.warn('Cannot check this page:', error.message);
+    await chrome.action.setBadgeText({ tabId: tab.id, text: '×' });
+    await chrome.action.setTitle({ tabId: tab.id, title: 'The browser does not allow extensions on this page' });
+  }
 });
-
-// Handle messages from content scripts
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  console.log('Received message:', message);
-  sendResponse({ success: true });
-});
-
-console.log('Background script loaded and listeners attached');
